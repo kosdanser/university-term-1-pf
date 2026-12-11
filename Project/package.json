@@ -1,0 +1,36 @@
+{
+  "name": "book-app",
+  "version": "1.0.0",
+  "description": "I love Shaurma",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src"
+  },
+  "keywords": [
+    "books"
+  ],
+  "author": "Kostenko Danylo",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.28.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.28.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "on-change": "^6.0.2"
+  }
+}
