@@ -12,6 +12,13 @@
   justify-content: center;
   align-items: start;
   height: 180px;
+  cursor: pointer;
+}
+
+.card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .card__info {
@@ -28,6 +35,7 @@
   font-size: 11px;
   line-height: 15px;
   margin-bottom: 3px;
+  cursor: pointer;
 }
 
 .card__name {
@@ -35,12 +43,14 @@
   font-size: 15px;
   line-height: 110%;
   margin-bottom: 8px;
+  cursor: pointer;
 }
 
 .card__author {
   font-weight: 400;
   font-size: 11px;
   line-height: 15px;
+  cursor: pointer;
 }
 
 .card__footer {

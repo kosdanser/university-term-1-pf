@@ -16,7 +16,7 @@ export class Header extends DivComponent {
             <div class="menu">
                 <a class="menu__item" href="#">
                     <img src="/static/search.svg" alt="Search icon" />
-                    Book search
+                    Anime search
                 </a>
                 <a class="menu__item" href="#favorites">
                     <img src="/static/favorites.svg" alt="Favorites icon" />

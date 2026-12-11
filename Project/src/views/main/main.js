@@ -3,24 +3,37 @@ import onChange from 'on-change';
 import { Header } from '../../components/header/header.js';
 import { Search } from '../../components/search/search.js';
 import { CardList } from '../../components/card-list/card-list.js';
+import {
+  SEARCH_ANIME_QUERY,
+  anilistRequest,
+} from '../../services/anilist-api.js';
+import { Pagination } from '../../components/pagination/pagination.js';
 
 export class MainView extends AbstractView {
+  requestId = 0;
+  abortController = null;
   state = {
     list: [],
-    numFound: 0,
     loading: false,
-    searchQuery: undefined,
-    offset: 0,
+    error: null,
+    searchQuery: '',
+    currentPage: 1,
+    perPage: 9,
+    hasNextPage: false,
   };
+
   constructor(appState) {
     super();
     this.appState = appState;
     this.appState = onChange(this.appState, this.appStateHook.bind(this));
     this.state = onChange(this.state, this.stateHook.bind(this));
-    this.setTitle('Book search');
+    this.setTitle('Anime search');
   }
 
   destroy() {
+    this.requestId++;
+    this.abortController?.abort();
+    this.abortController = null;
     onChange.unsubscribe(this.appState);
     onChange.unsubscribe(this.state);
   }
@@ -33,58 +46,96 @@ export class MainView extends AbstractView {
 
   async stateHook(path) {
     if (path === 'searchQuery') {
-      const query = this.state.searchQuery.trim();
-
-      if (query.length < 3) {
-        this.state.list = [];
-        this.state.loading = false;
-        return;
+      if (this.state.currentPage !== 1) {
+        this.state.currentPage = 1;
+      } else {
+        await this.loadCurrentPage();
       }
-
-      this.state.loading = true;
-
-      try {
-        const data = await this.loadList(query, this.state.offset);
-
-        this.state.numFound = data.numFound;
-        this.state.list = data.docs;
-      } catch (error) {
-        console.error('Error loading books:', error);
-        this.state.list = [];
-      } finally {
-        this.state.loading = false;
-      }
+      return;
     }
 
-    if (path === 'list' || path === 'loading') {
+    if (path === 'currentPage') {
+      await this.loadCurrentPage();
+      return;
+    }
+
+    if (
+      path === 'list' ||
+      path === 'loading' ||
+      path === 'error' ||
+      path === 'hasNextPage'
+    ) {
       this.render();
     }
   }
 
-  async loadList(q, offset) {
-    const params = new URLSearchParams({
-      q: q,
-      offset: offset,
-    });
+  async loadCurrentPage() {
+    const requestId = ++this.requestId;
 
-    const res = await fetch(`https://openlibrary.org/search.json?${params}`);
+    this.abortController?.abort();
+    this.abortController = null;
 
-    if (!res.ok) {
-      const error = await res.text();
-      console.error('Server response:', error);
-      throw new Error(`HTTP error: ${res.status}`);
+    const query = this.state.searchQuery.trim();
+    if (query.length < 2) {
+      this.state.list = [];
+      this.state.hasNextPage = false;
+      this.state.error = null;
+      this.state.loading = false;
+      return;
     }
 
-    return res.json();
+    const controller = new AbortController();
+    this.abortController = controller;
+
+    this.state.loading = true;
+    this.state.error = null;
+
+    try {
+      const data = await anilistRequest(
+        SEARCH_ANIME_QUERY,
+        {
+          search: query,
+          page: this.state.currentPage,
+          perPage: this.state.perPage,
+        },
+        controller.signal
+      );
+
+      if (requestId !== this.requestId) {
+        return;
+      }
+
+      this.state.list = data.Page.media;
+      this.state.hasNextPage = data.Page.pageInfo.hasNextPage;
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        return;
+      }
+      if (requestId !== this.requestId) {
+        return;
+      }
+      console.error('Error loading anime:', error);
+      this.state.error = error.message;
+      this.state.list = [];
+      this.state.hasNextPage = false;
+    } finally {
+      if (requestId === this.requestId) {
+        this.state.loading = false;
+        this.abortController = null;
+      }
+    }
   }
 
   render() {
     const main = document.createElement('div');
     main.innerHTML = `
-      <h1>${this.state.numFound} books found</h1>
+      <h1>Anime search</h1>
     `;
     main.append(new Search(this.state).render());
     main.append(new CardList(this.appState, this.state).render());
+    if (this.state.searchQuery.trim() && this.state.list.length) {
+      main.append(new Pagination(this.state).render());
+    }
     this.app.innerHTML = '';
     this.app.append(main);
     this.renderHeader();

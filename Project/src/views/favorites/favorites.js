@@ -24,7 +24,7 @@ export class FavoritesView extends AbstractView {
   render() {
     const main = document.createElement('div');
     main.innerHTML = `
-        <h1>Favorites books</h1>
+        <h1>Favorites anime</h1>
     `;
     main.append(
       new CardList(this.appState, { list: this.appState.favorites }).render()

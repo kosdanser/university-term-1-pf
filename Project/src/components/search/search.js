@@ -18,7 +18,7 @@ export class Search extends DivComponent {
             <div class="search__wrapper">
                 <input 
                     type="text" 
-                    placeholder="Find a book or an author..." 
+                    placeholder="Find anime..." 
                     class="search__input" 
                     value="${this.state.searchQuery ? this.state.searchQuery : ''}"
                 />
